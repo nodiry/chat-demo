@@ -1,34 +1,12 @@
 import { Github } from "lucide-react";
 import type { ReactNode } from "react";
-import { COOKED, LANG_NAMES } from "@/kitchen";
-import { LANGS, type Lang } from "@/lang";
+import { COOKED } from "@/kitchen";
+import type { Lang } from "@/lang";
+import { LangMenu } from "./LangMenu";
 
 const REPO = "https://github.com/nodiry/chat-demo";
 const link =
   "flex items-center gap-1.5 rounded-md px-2 py-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground";
-
-function LangSelect({
-  lang,
-  setLang,
-}: {
-  lang: Lang;
-  setLang: (lang: Lang) => void;
-}) {
-  return (
-    <select
-      value={lang}
-      onChange={(e) => setLang(e.target.value as Lang)}
-      aria-label="Language"
-      className={`${link} bg-transparent`}
-    >
-      {LANGS.map((l) => (
-        <option key={l} value={l} className="bg-background text-foreground">
-          {LANG_NAMES[l]}
-        </option>
-      ))}
-    </select>
-  );
-}
 
 export function TopBar({
   lang,
@@ -49,7 +27,7 @@ export function TopBar({
       </a>
       <nav className="flex shrink-0 items-center text-xs">
         {children}
-        <LangSelect lang={lang} setLang={setLang} />
+        <LangMenu lang={lang} setLang={setLang} />
         <a href={REPO} target="_blank" rel="noreferrer" className={link}>
           <Github className="size-3.5" />
           <span className="hidden sm:inline">GitHub</span>
