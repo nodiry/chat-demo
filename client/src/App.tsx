@@ -25,8 +25,12 @@ import { FileBubble } from "@/components/FileBubble";
 import { I18nProvider, useI18n } from "@/context/i18n";
 import { SocketProvider, useSocketContext } from "@/context/socket";
 import {
+  ArrowRight,
   Check,
   Circle,
+  Flame,
+  KeyRound,
+  ShieldCheck,
   Copy,
   Eraser,
   Info,
@@ -167,102 +171,209 @@ function FloatingHint({ message, side }: FloatingHintProps) {
   );
 }
 
-function LoginView({
-  onLogin,
-}: {
-  onLogin: (name: string, peer: string) => void;
-}) {
+const HEX = "0123456789abcdef";
+const TICK = 50;
+const PER_MESSAGE = 70;
+
+function scramble(text: string, revealed: number) {
+  return text
+    .split("")
+    .map((c, i) => (i < revealed || c === " " ? c : HEX[Math.floor(Math.random() * 16)]))
+    .join("");
+}
+
+function CipherDemo() {
+  const { t } = useI18n();
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setTick((n) => n + 1), TICK);
+    return () => clearInterval(id);
+  }, []);
+
+  const current = Math.floor(tick / PER_MESSAGE);
+  const local = tick % PER_MESSAGE;
+  const shown = [current - 2, current - 1, current].filter((i) => i >= 0);
+
+  return (
+    <div className="relative mx-auto w-full max-w-md">
+      <div className="absolute -inset-8 rounded-[40px] bg-primary/10 blur-3xl" aria-hidden />
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3 text-xs">
+          <span className="flex items-center gap-2 font-medium">
+            <span className="size-2 rounded-full bg-emerald-500" />
+            {t.demoYou}
+          </span>
+          <span className="flex items-center gap-1 text-muted-foreground">
+            <Lock className="size-3" /> AES-256-GCM
+          </span>
+        </div>
+        <div className="flex h-56 flex-col justify-end gap-2 p-4">
+          <AnimatePresence initial={false}>
+            {shown.map((i) => {
+              const text = t.demoMsgs[i % t.demoMsgs.length];
+              const mine = i % 2 === 0;
+              const revealed = i < current ? text.length : Math.max(0, local - 12);
+              return (
+                <motion.div
+                  key={i}
+                  layout
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className={cn(
+                    "max-w-[80%] rounded-2xl px-3.5 py-2 font-mono text-[13px]",
+                    mine ? "self-end rounded-br-sm bg-primary text-primary-foreground" : "self-start rounded-bl-sm bg-muted",
+                  )}
+                >
+                  {scramble(text, revealed)}
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        </div>
+        <div className="border-t border-border bg-muted/40 px-4 py-3">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{t.demoServer}</p>
+          <p className="mt-1 truncate font-mono text-[12px] text-muted-foreground">
+            {scramble("x".repeat(64), 0)}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StartDialog({ onClose, onLogin }: { onClose: () => void; onLogin: (name: string, peer: string) => void }) {
+  const { t } = useI18n();
   const [name, setName] = useState("");
   const [peer, setPeer] = useState("");
-  const [showHIW, setShowHIW] = useState(false);
-  const { t, lang, setLang } = useI18n();
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   const submit = () => {
     if (name.trim() && peer.trim()) onLogin(name, peer);
   };
 
   return (
+    <motion.div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <motion.div
+        className="relative w-full max-w-sm"
+        initial={{ opacity: 0, y: 16, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 8 }}
+      >
+        <Card className="w-full border-border/80 bg-card shadow-2xl">
+          <CardHeader className="gap-1.5 pb-2">
+            <CardTitle className="text-xl">{t.startTitle}</CardTitle>
+            <CardDescription className="text-xs">{t.startDesc}</CardDescription>
+            <button
+              onClick={onClose}
+              aria-label={t.close}
+              className="absolute right-3 top-3 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <X className="size-4" />
+            </button>
+          </CardHeader>
+          <CardContent className="space-y-4 pt-2">
+            <div className="relative">
+              <Input
+                placeholder={t.yourName}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && submit()}
+                autoFocus
+              />
+              <FloatingHint message={t.yourNameHint} side="left" />
+              <p className="mt-1.5 px-1 text-[11px] text-muted-foreground lg:hidden">{t.yourNameHint}</p>
+            </div>
+            <div className="relative">
+              <Input
+                placeholder={t.chattingWith}
+                value={peer}
+                onChange={(e) => setPeer(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && submit()}
+              />
+              <FloatingHint message={t.peerNameHint} side="right" />
+              <p className="mt-1.5 px-1 text-[11px] text-muted-foreground lg:hidden">{t.peerNameHint}</p>
+            </div>
+            <Button className="w-full" size="lg" onClick={submit} disabled={!name.trim() || !peer.trim()}>
+              {t.startChatting}
+            </Button>
+          </CardContent>
+        </Card>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function LoginView({ onLogin }: { onLogin: (name: string, peer: string) => void }) {
+  const [showStart, setShowStart] = useState(false);
+  const [showHIW, setShowHIW] = useState(false);
+  const { t, lang, setLang } = useI18n();
+  const facts = [
+    { icon: KeyRound, text: t.factKeys },
+    { icon: ShieldCheck, text: t.factCipher },
+    { icon: Paperclip, text: t.factFiles },
+    { icon: Flame, text: t.factBurn },
+  ];
+
+  return (
     <>
-      <div className="min-h-dvh flex flex-col bg-background dot-grid">
+      <div className="flex min-h-dvh flex-col bg-background dot-grid">
         <TopBar lang={lang} setLang={setLang}>
-          <button onClick={() => setShowHIW(true)} className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+          <button
+            onClick={() => setShowHIW(true)}
+            className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
             <Info className="size-3.5" />
             <span className="hidden sm:inline">{t.howItWorks}</span>
           </button>
         </TopBar>
 
-        {/* ── Main content ── */}
-        <div className="flex-1 flex items-center justify-center px-6 py-12 overflow-visible">
-          <div className="w-full max-w-sm relative">
-            <Card className="w-full shadow-2xl border-border/80 bg-card">
-              <CardHeader className="flex flex-col items-center text-center gap-2 pb-2">
-                <img
-                  src="/logo.png"
-                  alt=""
-                  className="h-11 object-contain"
-                  onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).style.display =
-                      "none";
-                  }}
-                />
-                <CardTitle className="text-xl">{t.appName}</CardTitle>
-                <CardDescription className="text-xs">
-                  {t.appDesc}
-                </CardDescription>
-              </CardHeader>
-
-              <CardContent className="space-y-4 pt-2">
-                <AnimatePresence>
-                  {/* My Name Input Wrapper Container */}
-                  <div className="relative group">
-                    <Input
-                      placeholder={t.yourName}
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && submit()}
-                      autoFocus
-                      className="relative z-10"
-                    />
-                    {/* Desktop: floating hint outside the card */}
-                    <FloatingHint message={t.yourNameHint} side="left" />
-                    {/* Mobile: simple inline hint */}
-                    <p className="lg:hidden text-[11px] text-muted-foreground mt-1.5 px-1">
-                      {t.yourNameHint}
-                    </p>
-                  </div>
-
-                  {/* Peer Name Input Wrapper Container */}
-                  <div className="relative group">
-                    <Input
-                      placeholder={t.chattingWith}
-                      value={peer}
-                      onChange={(e) => setPeer(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && submit()}
-                      className="relative z-10"
-                    />
-                    {/* Desktop: floating hint outside the card */}
-                    <FloatingHint message={t.peerNameHint} side="right" />
-                    {/* Mobile: simple inline hint */}
-                    <p className="lg:hidden text-[11px] text-muted-foreground mt-1.5 px-1">
-                      {t.peerNameHint}
-                    </p>
-                  </div>
-                </AnimatePresence>
-
-                <div className="pt-2">
-                  <Button
-                    className="w-full"
-                    size="lg"
-                    onClick={submit}
-                    disabled={!name.trim() || !peer.trim()}
-                  >
-                    {t.startChatting}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+        <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-14 px-6 py-14 lg:grid-cols-2 lg:py-20">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+              <Lock className="size-3.5" />
+              {t.heroBadge}
+            </span>
+            <h1 className="mt-6 text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+              {t.heroTitle1}
+              <br />
+              <span className="bg-gradient-to-r from-primary to-amber-500 bg-clip-text text-transparent">{t.heroTitle2}</span>
+            </h1>
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground">{t.appDesc}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button size="lg" onClick={() => setShowStart(true)} className="gap-2">
+                {t.getStarted}
+                <ArrowRight className="size-4" />
+              </Button>
+              <Button size="lg" variant="outline" onClick={() => setShowHIW(true)}>
+                {t.howItWorks}
+              </Button>
+            </div>
+            <ul className="mt-10 grid max-w-lg grid-cols-2 gap-3">
+              {facts.map(({ icon: Icon, text }) => (
+                <li key={text} className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Icon className="size-4 shrink-0 text-primary" />
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15 }}>
+            <CipherDemo />
+          </motion.div>
+        </main>
 
         <footer className="border-t border-border/60 bg-background/80 px-6 py-4 text-center text-[11px] text-muted-foreground">
           <Cooked lang={lang} />
@@ -270,7 +381,8 @@ function LoginView({
       </div>
 
       <AnimatePresence>
-        {showHIW && <HowItWorks onClose={() => setShowHIW(false)} />}
+        {showStart && <StartDialog key="start" onClose={() => setShowStart(false)} onLogin={onLogin} />}
+        {showHIW && <HowItWorks key="hiw" onClose={() => setShowHIW(false)} />}
       </AnimatePresence>
     </>
   );

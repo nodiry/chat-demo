@@ -54,10 +54,36 @@ export type Translations = {
   download: string;
   locked: string;
   waitingForKey: string;
+  heroBadge: string;
+  heroTitle1: string;
+  heroTitle2: string;
+  getStarted: string;
+  startTitle: string;
+  startDesc: string;
+  factKeys: string;
+  factCipher: string;
+  factFiles: string;
+  factBurn: string;
+  demoServer: string;
+  demoYou: string;
+  demoMsgs: string[];
 };
 
 const T: Record<Lang, Translations> = {
   ko: {
+    heroBadge: "브라우저에서 종단간 암호화",
+    heroTitle1: "흔적 없이 사라지는",
+    heroTitle2: "비밀 채팅",
+    getStarted: "시작하기",
+    startTitle: "누구와 대화할까요?",
+    startDesc: "두 사람 모두 같은 두 이름을 입력하면 연결됩니다. 가입은 필요 없어요.",
+    factKeys: "ECDH P-256 키 교환",
+    factCipher: "AES-256-GCM 암호화",
+    factFiles: "최대 100 MB 파일",
+    factBurn: "24시간 후 자동 삭제",
+    demoServer: "서버에는 이렇게 보여요",
+    demoYou: "상대방에게는 이렇게 보여요",
+    demoMsgs: ["안녕! 내일 계획 그대로야?", "응, 7시에 거기서 봐", "좋아, 파일도 지금 보낼게"],
     appName: "보안 채팅",
     appDesc:
       "브라우저에서 암호화되는 1:1 채팅. 파일은 15분, 메시지는 24시간 후 소각되고, 두 사람 모두 나가면 모든 것이 삭제됩니다.",
@@ -132,6 +158,19 @@ const T: Record<Lang, Translations> = {
     waitingForKey: "암호화 설정을 위해 {peer}의 접속을 기다리는 중...",
   },
   en: {
+    heroBadge: "End-to-end encrypted in your browser",
+    heroTitle1: "Private chat",
+    heroTitle2: "that burns itself",
+    getStarted: "Get started",
+    startTitle: "Who are you talking to?",
+    startDesc: "You both type the same two names to meet. No sign-up needed.",
+    factKeys: "ECDH P-256 key exchange",
+    factCipher: "AES-256-GCM encryption",
+    factFiles: "Files up to 100 MB",
+    factBurn: "Auto-burn after 24 h",
+    demoServer: "What the server sees",
+    demoYou: "What your peer sees",
+    demoMsgs: ["hey, still on for tomorrow?", "yep, see you there at 7", "great, sending the file now"],
     appName: "Secure Chat",
     appDesc:
       "One-to-one chat encrypted in your browser. Files burn after 15 minutes, messages after 24 hours, and everything is wiped when you both leave.",
@@ -207,6 +246,19 @@ const T: Record<Lang, Translations> = {
     waitingForKey: "Waiting for {peer} to connect to set up encryption...",
   },
   ru: {
+    heroBadge: "Сквозное шифрование прямо в браузере",
+    heroTitle1: "Приватный чат,",
+    heroTitle2: "который сгорает сам",
+    getStarted: "Начать",
+    startTitle: "С кем будете общаться?",
+    startDesc: "Вы оба вводите одни и те же два имени, чтобы встретиться. Регистрация не нужна.",
+    factKeys: "Обмен ключами ECDH P-256",
+    factCipher: "Шифрование AES-256-GCM",
+    factFiles: "Файлы до 100 МБ",
+    factBurn: "Автоудаление через 24 ч",
+    demoServer: "Так это видит сервер",
+    demoYou: "Так это видит собеседник",
+    demoMsgs: ["привет, завтра в силе?", "да, увидимся там в 7", "отлично, отправляю файл"],
     appName: "Защищённый чат",
     appDesc:
       "Личный чат, зашифрованный прямо в браузере. Файлы сгорают через 15 минут, сообщения через 24 часа, а когда оба выходят, всё удаляется.",
@@ -282,6 +334,19 @@ const T: Record<Lang, Translations> = {
     waitingForKey: "Ожидание {peer} для настройки шифрования...",
   },
   uz: {
+    heroBadge: "Brauzerning o'zida uchdan-uchgacha shifrlash",
+    heroTitle1: "O'zini o'zi yo'q qiladigan",
+    heroTitle2: "maxfiy chat",
+    getStarted: "Boshlash",
+    startTitle: "Kim bilan gaplashasiz?",
+    startDesc: "Uchrashish uchun ikkalangiz bir xil ikki ismni kiritasiz. Ro'yxatdan o'tish shart emas.",
+    factKeys: "ECDH P-256 kalit almashuvi",
+    factCipher: "AES-256-GCM shifrlash",
+    factFiles: "100 MB gacha fayllar",
+    factBurn: "24 soatdan keyin avtomatik o'chadi",
+    demoServer: "Server buni shunday ko'radi",
+    demoYou: "Suhbatdosh buni shunday ko'radi",
+    demoMsgs: ["salom, ertaga kuchda-mi?", "ha, soat 7 da o'sha yerda", "zo'r, faylni hozir yuboraman"],
     appName: "Xavfsiz chat",
     appDesc:
       "Brauzerning o'zida shifrlanadigan yakkama-yakka chat. Fayllar 15 daqiqada, xabarlar 24 soatda yonib ketadi, ikkalangiz chiqsangiz hammasi o'chiriladi.",
