@@ -1,6 +1,7 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { detectLang, saveLang, type Lang } from "@/lang";
 
-export type Lang = "ko" | "en" | "ru" | "uz";
+export type { Lang };
 
 export type Translations = {
   appName: string;
@@ -57,10 +58,11 @@ export type Translations = {
 
 const T: Record<Lang, Translations> = {
   ko: {
-    appName: "소켓 채팅 데모",
-    appDesc: "Socket.io + Bun · 실시간 데모",
+    appName: "보안 채팅",
+    appDesc:
+      "브라우저에서 암호화되는 1:1 채팅. 파일은 15분, 메시지는 24시간 후 소각되고, 두 사람 모두 나가면 모든 것이 삭제됩니다.",
     yourName: "내 이름",
-    yourNameHint: "짧고 기억하기 쉽게 — 상대방이 이 이름을 정확히 입력해야 합니다",
+    yourNameHint: "짧고 기억하기 쉽게, 상대방이 이 이름을 정확히 입력해야 합니다",
     chattingWith: "상대방 이름...",
     peerNameHint: "상대방이 사용한 정확한 이름을 입력하세요",
     startChatting: "채팅 시작하기 →",
@@ -130,10 +132,11 @@ const T: Record<Lang, Translations> = {
     waitingForKey: "암호화 설정을 위해 {peer}의 접속을 기다리는 중...",
   },
   en: {
-    appName: "Socket Chat Demo",
-    appDesc: "Socket.io + Bun · Real-time demo",
+    appName: "Secure Chat",
+    appDesc:
+      "One-to-one chat encrypted in your browser. Files burn after 15 minutes, messages after 24 hours, and everything is wiped when you both leave.",
     yourName: "Your name",
-    yourNameHint: "Short & memorable — your peer must type this exactly to find you",
+    yourNameHint: "Short & memorable, your peer must type this exactly to find you",
     chattingWith: "Peer's username...",
     peerNameHint: "The exact username your peer registered with",
     startChatting: "Start Chatting →",
@@ -204,10 +207,11 @@ const T: Record<Lang, Translations> = {
     waitingForKey: "Waiting for {peer} to connect to set up encryption...",
   },
   ru: {
-    appName: "Socket Чат Демо",
-    appDesc: "Socket.io + Bun · Демо реального времени",
+    appName: "Защищённый чат",
+    appDesc:
+      "Личный чат, зашифрованный прямо в браузере. Файлы сгорают через 15 минут, сообщения через 24 часа, а когда оба выходят, всё удаляется.",
     yourName: "Ваше имя",
-    yourNameHint: "Коротко — собеседник должен ввести это имя точно",
+    yourNameHint: "Коротко, собеседник должен ввести это имя точно",
     chattingWith: "Имя собеседника...",
     peerNameHint: "Точное имя, которое использует собеседник",
     startChatting: "Начать чат →",
@@ -278,10 +282,11 @@ const T: Record<Lang, Translations> = {
     waitingForKey: "Ожидание {peer} для настройки шифрования...",
   },
   uz: {
-    appName: "Socket Chat Demo",
-    appDesc: "Socket.io + Bun · Real-time demo",
+    appName: "Xavfsiz chat",
+    appDesc:
+      "Brauzerning o'zida shifrlanadigan yakkama-yakka chat. Fayllar 15 daqiqada, xabarlar 24 soatda yonib ketadi, ikkalangiz chiqsangiz hammasi o'chiriladi.",
     yourName: "Ismingiz",
-    yourNameHint: "Qisqa — suhbatdosh bu ismni aynan shu ko'rinishda kiritishi kerak",
+    yourNameHint: "Qisqa, suhbatdosh bu ismni aynan shu ko'rinishda kiritishi kerak",
     chattingWith: "Suhbatdosh ismi...",
     peerNameHint: "Suhbatdosh ro'yxatdan o'tgan ismni aynan kiriting",
     startChatting: "Chatni boshlash →",
@@ -355,18 +360,17 @@ const T: Record<Lang, Translations> = {
 
 type I18nCtx = { lang: Lang; setLang: (l: Lang) => void; t: Translations };
 const I18nContext = createContext<I18nCtx | null>(null);
-const LANG_KEY = "chat-lang";
-
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => {
-    const s = localStorage.getItem(LANG_KEY) as Lang | null;
-    return s && s in T ? s : "ko";
-  });
+  const [lang, setLangState] = useState<Lang>(detectLang);
 
   const setLang = (l: Lang) => {
-    localStorage.setItem(LANG_KEY, l);
+    saveLang(l);
     setLangState(l);
   };
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   return (
     <I18nContext.Provider value={{ lang, setLang, t: T[lang] }}>

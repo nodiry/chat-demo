@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ThemeProvider } from "@/components/theme-provider";
-import { ModeToggle } from "@/components/mode-toggle";
+import { Cooked, TopBar } from "@/components/Brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -23,15 +22,13 @@ import {
 } from "@/components/ui/sidebar";
 import { HowItWorks } from "@/components/HowItWorks";
 import { FileBubble } from "@/components/FileBubble";
-import { I18nProvider, useI18n, type Lang } from "@/context/i18n";
+import { I18nProvider, useI18n } from "@/context/i18n";
 import { SocketProvider, useSocketContext } from "@/context/socket";
 import {
   Check,
   Circle,
   Copy,
   Eraser,
-  ExternalLink,
-  GitBranch,
   Info,
   Loader2,
   Lock,
@@ -52,47 +49,15 @@ import type { ReplyTo } from "@/context/socket";
 
 // ─── Language selector ─────────────────────────────────────────────────────────
 
-const LANGS: Array<{ code: Lang; label: string }> = [
-  { code: "ko", label: "한국어" },
-  { code: "en", label: "EN" },
-  { code: "ru", label: "РУС" },
-  { code: "uz", label: "UZ" },
-];
-
-function LanguageSelector({ compact = false }: { compact?: boolean }) {
-  const { lang, setLang } = useI18n();
-  return (
-    <div className="flex gap-1">
-      {LANGS.map(({ code, label }) => (
-        <button
-          key={code}
-          onClick={() => setLang(code)}
-          className={cn(
-            "rounded-full border text-[10px] font-semibold transition-all leading-none",
-            compact ? "px-1.5 py-0.5" : "px-2 py-1",
-            lang === code
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground",
-          )}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 // ─── Root App ──────────────────────────────────────────────────────────────────
 
 type View = "login" | "chat";
 
 export default function App() {
   return (
-    <ThemeProvider defaultTheme="light" storageKey="chat-theme">
-      <I18nProvider>
-        <AppContent />
-      </I18nProvider>
-    </ThemeProvider>
+    <I18nProvider>
+      <AppContent />
+    </I18nProvider>
   );
 }
 
@@ -130,7 +95,7 @@ function AppContent() {
       ) : (
         <motion.div
           key="chat"
-          className="h-screen"
+          className="h-dvh"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -210,7 +175,7 @@ function LoginView({
   const [name, setName] = useState("");
   const [peer, setPeer] = useState("");
   const [showHIW, setShowHIW] = useState(false);
-  const { t } = useI18n();
+  const { t, lang, setLang } = useI18n();
 
   const submit = () => {
     if (name.trim() && peer.trim()) onLogin(name, peer);
@@ -218,57 +183,13 @@ function LoginView({
 
   return (
     <>
-      <div className="min-h-screen flex flex-col bg-background dot-grid">
-        {/* ── Top navbar ── */}
-        <header className="sticky top-0 z-10 flex items-center justify-between px-5 py-3 bg-background/90 backdrop-blur-sm border-b border-border/70">
-          <div className="flex items-center gap-2.5">
-            <img
-              src="/logo.png"
-              alt="Chat Demo"
-              className="h-6 object-contain"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.display = "none";
-              }}
-            />
-            <span className="font-semibold text-sm">Chat Demo</span>
-          </div>
-
-          <div className="flex items-center gap-0.5 sm:gap-1">
-            {/* Links — hidden on mobile, visible on sm+ */}
-            <div className="hidden sm:flex items-center gap-0.5">
-              <button
-                onClick={() => setShowHIW(true)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors"
-              >
-                <Info className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{t.howItWorks}</span>
-              </button>
-              <a
-                href="https://github.com/glasscubeio/chat-demo"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors"
-              >
-                <GitBranch className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">GitHub</span>
-              </a>
-              <a
-                href="https://glasscube.uz"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-accent rounded-md transition-colors"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">glasscube.uz</span>
-              </a>
-              <div className="w-px h-4 bg-border mx-1" />
-            </div>
-            <LanguageSelector />
-            <div className="ml-1">
-              <ModeToggle />
-            </div>
-          </div>
-        </header>
+      <div className="min-h-dvh flex flex-col bg-background dot-grid">
+        <TopBar lang={lang} setLang={setLang}>
+          <button onClick={() => setShowHIW(true)} className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+            <Info className="size-3.5" />
+            <span className="hidden sm:inline">{t.howItWorks}</span>
+          </button>
+        </TopBar>
 
         {/* ── Main content ── */}
         <div className="flex-1 flex items-center justify-center px-6 py-12 overflow-visible">
@@ -277,7 +198,7 @@ function LoginView({
               <CardHeader className="flex flex-col items-center text-center gap-2 pb-2">
                 <img
                   src="/logo.png"
-                  alt="Chat Demo"
+                  alt=""
                   className="h-11 object-contain"
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).style.display =
@@ -343,28 +264,8 @@ function LoginView({
           </div>
         </div>
 
-        {/* ── Footer ── */}
-        <footer className="flex items-center justify-center gap-3 px-6 py-3.5 border-t border-border/60 text-[11px] text-muted-foreground bg-background/80">
-          <a
-            href="https://github.com/glasscubeio/chat-demo"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1 hover:text-foreground transition-colors"
-          >
-            <GitBranch className="w-3 h-3" />
-            Source
-          </a>
-          <span className="opacity-30">·</span>
-          <a
-            href="https://glasscube.uz"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-foreground transition-colors"
-          >
-            glasscube.uz
-          </a>
-          <span className="opacity-30">·</span>
-          <span>Socket.io + Bun</span>
+        <footer className="border-t border-border/60 bg-background/80 px-6 py-4 text-center text-[11px] text-muted-foreground">
+          <Cooked lang={lang} />
         </footer>
       </div>
 
@@ -464,7 +365,7 @@ function ChatView({ onLeave }: { onLeave: () => void }) {
     burnFile,
     flushChat,
   } = useSocketContext();
-  const { t } = useI18n();
+  const { t, lang, setLang } = useI18n();
   const [text, setText] = useState("");
   const [showHIW, setShowHIW] = useState(false);
   const [showMobileInfo, setShowMobileInfo] = useState(false);
@@ -609,22 +510,14 @@ function ChatView({ onLeave }: { onLeave: () => void }) {
           : "text-red-500";
 
   return (
-    <>
-      <div className="flex h-screen">
+    <div className="flex h-full flex-col">
+      <TopBar lang={lang} setLang={setLang} />
+      <div className="flex min-h-0 flex-1">
         {/* ── Sidebar (desktop only) ── */}
         <Sidebar className="hidden md:flex">
           <SidebarHeader>
             <div className="flex items-center gap-2">
-              <img
-                src="/logo.png"
-                alt="Chat Demo"
-                className="h-5 object-contain"
-                onError={(e) => {
-                  const el = e.currentTarget as HTMLImageElement;
-                  el.style.display = "none";
-                }}
-              />
-              <span className="font-semibold text-sm">Chat Demo</span>
+              <span className="font-semibold text-sm">{t.appName}</span>
               <div
                 className={cn(
                   "ml-auto w-2 h-2 rounded-full transition-colors",
@@ -723,31 +616,7 @@ function ChatView({ onLeave }: { onLeave: () => void }) {
           </SidebarContent>
 
           <SidebarFooter>
-            <div className="flex items-center justify-between mb-1">
-              <LanguageSelector compact />
-              <ModeToggle />
-            </div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-[10px] text-sidebar-foreground/40">
-                <a
-                  href="https://github.com/glasscubeio/chat-demo"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-sidebar-foreground/70 flex items-center gap-0.5 transition-colors"
-                >
-                  <GitBranch className="w-3 h-3" />
-                  Source
-                </a>
-                <span>·</span>
-                <a
-                  href="https://glasscube.uz"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-sidebar-foreground/70 transition-colors"
-                >
-                  glasscube.uz
-                </a>
-              </div>
+            <div className="flex items-center justify-end">
               <Button
                 variant="ghost"
                 size="sm"
@@ -1209,14 +1078,6 @@ function ChatView({ onLeave }: { onLeave: () => void }) {
 
                 <div className="h-px bg-border" />
 
-                {/* Language + Theme */}
-                <div className="flex items-center justify-between">
-                  <LanguageSelector />
-                  <ModeToggle />
-                </div>
-
-                <div className="h-px bg-border" />
-
                 {/* Leave */}
                 <Button
                   variant="destructive"
@@ -1247,6 +1108,6 @@ function ChatView({ onLeave }: { onLeave: () => void }) {
       <AnimatePresence>
         {showHIW && <HowItWorks key="hiw" onClose={() => setShowHIW(false)} />}
       </AnimatePresence>
-    </>
+    </div>
   );
 }
