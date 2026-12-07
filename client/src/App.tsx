@@ -340,7 +340,7 @@ function LoginView({ onLogin }: { onLogin: (name: string, peer: string) => void 
           </button>
         </TopBar>
 
-        <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-14 px-6 py-14 lg:grid-cols-2 lg:py-20">
+        <main className="mx-auto grid w-full grid-cols-1 [&>*]:min-w-0 max-w-6xl flex-1 items-center gap-14 px-6 py-14 lg:grid-cols-2 lg:py-20">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
               <Lock className="size-3.5" />
