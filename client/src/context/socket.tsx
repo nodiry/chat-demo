@@ -15,6 +15,7 @@ import {
   exportPublicKey,
   getKeyPair,
 } from "@/lib/crypto";
+import { pageFor, showStatus } from "@/lib/status";
 
 const API_URL = import.meta.env.VITE_SOCKET_URL || "http://localhost:3005";
 
@@ -166,6 +167,15 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
       s.once("latency_pong", () => setPing(Math.round(performance.now() - t)));
     };
 
+    let everConnected = false;
+    s.on("connect", () => {
+      everConnected = true;
+    });
+    s.on("connect_error", (err) => {
+      const status = Number((err as { description?: unknown }).description);
+      const code = status ? pageFor(status) : null;
+      if (code && !everConnected) showStatus(code);
+    });
     s.on("connect", async () => {
       setConnected(true);
       s.emit("init", {
