@@ -13,7 +13,6 @@ export type Translations = {
   startChatting: string;
   howItWorks: string;
   viewOnGithub: string;
-  visitSite: string;
   connected: string;
   disconnected: string;
   youLabel: string;
@@ -94,7 +93,6 @@ const T: Record<Lang, Translations> = {
     startChatting: "채팅 시작하기 →",
     howItWorks: "작동 원리",
     viewOnGithub: "GitHub",
-    visitSite: "glasscube.uz",
     connected: "연결됨",
     disconnected: "연결 끊김",
     youLabel: "나",
@@ -181,7 +179,6 @@ const T: Record<Lang, Translations> = {
     startChatting: "Start Chatting →",
     howItWorks: "How it works",
     viewOnGithub: "GitHub",
-    visitSite: "glasscube.uz",
     connected: "Connected",
     disconnected: "Disconnected",
     youLabel: "You",
@@ -269,7 +266,6 @@ const T: Record<Lang, Translations> = {
     startChatting: "Начать чат →",
     howItWorks: "Как это работает",
     viewOnGithub: "GitHub",
-    visitSite: "glasscube.uz",
     connected: "Подключено",
     disconnected: "Отключено",
     youLabel: "Вы",
@@ -357,7 +353,6 @@ const T: Record<Lang, Translations> = {
     startChatting: "Chatni boshlash →",
     howItWorks: "Qanday ishlaydi",
     viewOnGithub: "GitHub",
-    visitSite: "glasscube.uz",
     connected: "Ulangan",
     disconnected: "Uzilgan",
     youLabel: "Siz",

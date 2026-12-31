@@ -58,6 +58,8 @@ function buildBadgedFavicon(): Promise<string> {
       resolve(badgedFaviconHref);
     };
     img.onerror = () => reject(new Error("favicon failed to load"));
+    // Without this a logo from another domain blocks canvas.toDataURL
+    img.crossOrigin = "anonymous";
     img.src = originalFaviconHref || link.href;
   });
 }
